@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stranger Things Countdown</title>
+
+  <!-- Fuente terror -->
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #120000, #000);
+      font-family: 'Creepster', cursive;
+      color: #ff1a1a;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .upside-container {
+      position: relative;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.75);
+      border: 2px solid #ff1a1a;
+      box-shadow: 0 0 25px rgba(255, 26, 26, 0.8);
+      border-radius: 18px;
+      padding: 28px 32px;
+      text-align: center;
+      max-width: 90%;
+      width: 420px;
+      margin: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(255, 26, 26, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(255, 26, 26, 1);
+      }
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      text-shadow: 0 0 15px #ff1a1a;
+    }
+
+    p {
+      margin: 5px 0 20px;
+      font-size: 1.1rem;
+      opacity: 0.85;
+    }
+
+    .countdown {
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px #ff1a1a;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.7rem; }
+      .countdown { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Partículas -->
+  <canvas id="particles"></canvas>
+
+  <div class="upside-container">
+    <h1>STRANGER THINGS</h1>
+    <p>La grieta se abre en</p>
+    <div class="countdown" id="countdown">Cargando...</div>
+  </div>
+
+  <script>
+    /* =====================
+       CONTADOR
+    ====================== */
+    const targetDate = new Date("2025-12-25T19:00:00-06:00").getTime();
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        clearInterval(timer);
+        document.getElementById("countdown").innerHTML =
+          "EL UPSIDE DOWN YA DESPERTÓ";
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("countdown").innerHTML =
+        `${d}d ${h}h ${m}m ${s}s`;
+    }, 1000);
+
+    /* =====================
+       PARTÍCULAS UPSIDE DOWN
+    ====================== */
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const particles = [];
+    const count = 80;
+
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 0, 0, 0.6)";
+
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        p.y += p.speed;
+        if (p.y > canvas.height) {
+          p.y = 0;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+  </script>
+
+</body>
+</html>
